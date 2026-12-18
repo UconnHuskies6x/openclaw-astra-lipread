@@ -39,6 +39,16 @@ python3 -m venv "${TARGET_DIR}/.venv"
 "${TARGET_DIR}/.venv/bin/pip" install --upgrade pip
 "${TARGET_DIR}/.venv/bin/pip" install -r "${TARGET_DIR}/requirements.txt"
 
+echo "==> Installing systemd user service (astra-clip-receiver.service)"
+SYSTEMD_USER_DIR="${HOME}/.config/systemd/user"
+ENV_FILE="${HOME}/.openclaw/astra-lip-reader.env"
+mkdir -p "${SYSTEMD_USER_DIR}"
+cp "${SRC_DIR}/systemd/astra-clip-receiver.service" "${SYSTEMD_USER_DIR}/astra-clip-receiver.service"
+if [[ ! -f "${ENV_FILE}" ]]; then
+  cp "${SRC_DIR}/systemd/astra-lip-reader.env.example" "${ENV_FILE}"
+  chmod 600 "${ENV_FILE}"
+fi
+
 echo ""
 echo "Done! Next steps on your Raspberry Pi:"
 echo "1. Add your OPENAI_API_KEY (and optional HA_URL / HA_TOKEN) to ~/.openclaw/openclaw.json:"
@@ -58,7 +68,11 @@ cat <<'EOF'
      }
    }
 EOF
-echo "2. Test with a sample video:"
+echo "2. Edit ${ENV_FILE} with your real OPENAI_API_KEY and OPENCLAW_GATEWAY_TOKEN."
+echo "3. Enable auto-start on boot (even when not logged in):"
+echo "   sudo loginctl enable-linger \"\$USER\""
+echo "   systemctl --user daemon-reload"
+echo "   systemctl --user enable --now astra-clip-receiver.service"
+echo "   systemctl --user status astra-clip-receiver.service"
+echo "4. Test with a sample video:"
 echo "   ${TARGET_DIR}/.venv/bin/python ${TARGET_DIR}/scripts/lip_read.py /path/to/test.mp4 --crop-mouth --json"
-echo "3. Start the VisionClaw clip receiver (port 18790):"
-echo "   ${TARGET_DIR}/.venv/bin/python ${TARGET_DIR}/scripts/clip_receiver.py --port 18790"

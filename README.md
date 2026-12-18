@@ -87,6 +87,22 @@ curl -X POST "http://<pi-ip>:18790/clip?crop_mouth=true&analyze=true" \
   --data-binary @test_clip.mp4
 ```
 
+### Auto-start on Raspberry Pi boot (`systemd`)
+
+`install_pi.sh` installs `~/.config/systemd/user/astra-clip-receiver.service` and creates `~/.openclaw/astra-lip-reader.env` (`chmod 600`).
+
+1. Edit `~/.openclaw/astra-lip-reader.env` with your `OPENAI_API_KEY`, `OPENCLAW_GATEWAY_TOKEN`, and optional `HA_URL` / `HA_TOKEN`.
+2. Enable auto-start at boot (including before SSH login):
+   ```bash
+   sudo loginctl enable-linger "$USER"
+   systemctl --user daemon-reload
+   systemctl --user enable --now astra-clip-receiver.service
+   ```
+3. Check logs anytime:
+   ```bash
+   journalctl --user -u astra-clip-receiver.service -f
+   ```
+
 ## iOS VisionClaw Integration (`ios/`)
 
 This repo also includes the iPhone-side rolling buffer and upload client tailored for `Intent-Lab/VisionClaw`:

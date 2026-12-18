@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenClaw Astra Lip Reader Clip Receiver (VisionClaw -> GPT-6.3 Astra)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.openclaw/astra-lip-reader.env
+ExecStart=%h/.openclaw/skills/astra-lip-reader/.venv/bin/python %h/.openclaw/skills/astra-lip-reader/scripts/clip_receiver.py --host 0.0.0.0 --port 18790
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
